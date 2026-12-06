@@ -20,6 +20,18 @@ export const SOURCE_DEFS: SourceDef[] = [
     allowedHosts: ["52pojie.cn"],
   },
   {
+    id: "ozbargain",
+    name: "OzBargain澳洲优惠",
+    url: "https://www.ozbargain.com.au/deals/feed",
+    allowedHosts: ["ozbargain.com.au"],
+  },
+  {
+    id: "slickdeals",
+    name: "Slickdeals美国热门",
+    url: "https://slickdeals.net/newsearch.php?firstonly=1&pp=20&sort=newest&rating=frontpage&forumid%5B%5D=9&hideexpired=1&rss=1",
+    allowedHosts: ["slickdeals.net"],
+  },
+  {
     id: "v2ex",
     name: "V2EX推广",
     url: "https://www.v2ex.com/feed/promotions.xml",

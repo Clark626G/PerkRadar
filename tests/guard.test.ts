@@ -17,7 +17,7 @@ describe("guards and source URLs", () => {
     assert.equal(byId.wuaipojie, "https://www.52pojie.cn/forum.php?mod=rss&fid=16");
     assert.equal(byId.v2ex, "https://www.v2ex.com/feed/promotions.xml");
     assert.equal(byId.iplaysoft, "https://www.iplaysoft.com/feed");
-    assert.equal(SOURCE_DEFS.length, 7);
+    assert.equal(SOURCE_DEFS.length, 9);
     assert.equal(
       SOURCE_DEFS.some((source) => source.url.endsWith("/feed/promotion.xml")),
       false,
