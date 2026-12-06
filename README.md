@@ -79,7 +79,7 @@ DATA_DIR="$HOME/.local/share/perkradar-dev" PORT=38481 npm run dev
 | --- | --- |
 | `PERKRADAR_ACCESS_TOKEN` | 本应用的共享访问令牌。未设置或为空时关闭认证；非空但少于 32 字符时拒绝访问 |
 | `PERKRADAR_SECURE_COOKIE` | 生产会话默认启用 `Secure`；仅可信本机 HTTP 调试可设为 `0` |
-| `JINA_API_KEY` | LINUX DO 与 Slickdeals 来源使用的 Jina 凭据，与应用访问令牌无关；不配置时匿名请求可能受额度和限流影响 |
+| `JINA_API_KEY` | LINUX DO 来源使用的 Jina 凭据，与应用访问令牌无关；不配置时匿名请求可能受额度和限流影响 |
 | `JINA_API_KEY_FILE` | 从文件读取 Jina 凭据；容器部署须单独挂载可读文件，仅放在宿主 `.secrets/` 下不会自动挂载 |
 | `DATA_DIR` | 直接运行时默认 `./data`；Compose 固定为容器内 `/data`，挂载宿主 `./data` |
 | `HOST` / `PORT` | 直接运行时默认 `127.0.0.1` / `38471`；Compose 使用 `HOST_PORT` 更改宿主端口 |

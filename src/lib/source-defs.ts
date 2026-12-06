@@ -13,7 +13,9 @@ export type SourceDef = {
  * V2EX must be the plural `promotions.xml`. `promotion.xml` returns an empty feed.
  * 52pojie RSS is GBK-encoded; http.ts sniffs the XML declaration and decodes it.
  * 异次元 is requested at the URL that 301-redirects; the client follows it.
- * Slickdeals goes through Jina Reader (see `viaJina`); Jina returns Markdown, parsed in parse/slickdeals.ts.
+ * DealNews is a plain RSS 2.0 feed, hotness-sorted frontpage; titles carry prices/discounts.
+ * It replaced Slickdeals (2026-12-06): Slickdeals returns HTTP 403 to the Altare egress IP,
+ * and its Jina Reader fallback drops CDATA-wrapped titles, which guts a deals feed.
  */
 export const SOURCE_DEFS: SourceDef[] = [
   {
@@ -29,12 +31,10 @@ export const SOURCE_DEFS: SourceDef[] = [
     allowedHosts: ["ozbargain.com.au"],
   },
   {
-    id: "slickdeals",
-    name: "Slickdeals美国热门",
-    url: "https://slickdeals.net/newsearch.php?firstonly=1&pp=20&sort=newest&rating=frontpage&forumid%5B%5D=9&hideexpired=1&rss=1",
-    allowedHosts: ["slickdeals.net"],
-    // slickdeals.net returns HTTP 403 to the Altare egress IP; fetch via Jina Reader instead.
-    viaJina: true,
+    id: "dealnews",
+    name: "DealNews美国热门",
+    url: "https://www.dealnews.com/?rss=1&sort=hotness",
+    allowedHosts: ["dealnews.com"],
   },
   {
     id: "v2ex",

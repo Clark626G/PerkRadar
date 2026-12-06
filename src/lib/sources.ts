@@ -4,7 +4,6 @@ import { logEvent } from "./log";
 import { parseEpicFreeGames } from "./parse/epic";
 import { parseFeed } from "./parse/feed";
 import { parseLinuxDoMarkdown } from "./parse/linuxdo";
-import { parseSlickdealsMarkdown } from "./parse/slickdeals";
 import { SOURCE_DEFS, type SourceDef } from "./source-defs";
 import type { ParsedItem } from "./types";
 import { readFileSync } from "fs";
@@ -64,8 +63,6 @@ export async function loadSource(
   let items: ParsedItem[];
   if (source.id === "linuxdo") {
     items = parseLinuxDoMarkdown(fetched.body, ctx.now);
-  } else if (source.id === "slickdeals") {
-    items = parseSlickdealsMarkdown(fetched.body, ctx.now);
   } else if (source.id === "epic") {
     let payload: unknown;
     try {
