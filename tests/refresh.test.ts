@@ -99,6 +99,8 @@ function bodies(overrides: Record<string, string> = {}): Record<string, string> 
         description: "SYNTHETIC summary",
       },
     ]),
+    ozbargain: EMPTY_RSS,
+    slickdeals: EMPTY_RSS,
     ...overrides,
   };
 }
@@ -114,6 +116,8 @@ function fetchFrom(map: Record<string, string>, fail: string[] = []): FetchLike 
       if (name === "appinn") return url.includes("appinn.com");
       if (name === "ghxi") return url.includes("ghxi.com");
       if (name === "iplaysoft") return url.includes("iplaysoft.com");
+      if (name === "ozbargain") return url.includes("ozbargain.com.au");
+      if (name === "slickdeals") return url.includes("slickdeals.net");
       return false;
     });
     if (!key) throw new Error(`unexpected url ${url}`);
@@ -149,7 +153,7 @@ describe("refresh", { concurrency: false }, () => {
     assert.equal(game?.expiresLabel, "2026-11-10 08:00");
     assert.equal(board.sources.find((source) => source.id === "iplaysoft")?.lastFinalUrl, "https://feed.iplaysoft.com/");
     assert.equal(board.newCount, board.deals.length);
-    assert.equal(board.sourceHealth.ok, 7);
+    assert.equal(board.sourceHealth.ok, 9);
     assert.equal(board.refreshInProgress, false);
 
     const second = await runRefresh({
@@ -205,7 +209,7 @@ describe("refresh", { concurrency: false }, () => {
     assert.equal(failure?.error, "HTTP 503");
     assert.equal(after.deals.find((item) => item.id === before!.id)?.isNew, false);
     assert.equal(after.roundStatus, "partial");
-    assert.equal(after.sourceHealth.ok, 6);
+    assert.equal(after.sourceHealth.ok, 8);
   });
 
   it("removes an Epic game that is no longer free without touching a failed Epic round", async () => {
@@ -303,7 +307,7 @@ describe("refresh", { concurrency: false }, () => {
     });
     assert.equal(listDeals().length, before);
     assert.equal(board.roundStatus, "failed");
-    assert.equal(board.failures.length, 7);
+    assert.equal(board.failures.length, 9);
     assert.ok(board.failures.every((failure) => failure.error === "超时"));
     assert.equal(board.newCount, 0);
   });
