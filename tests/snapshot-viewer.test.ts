@@ -20,7 +20,7 @@ function snapshotInput(extra: Record<string, unknown> = {}) {
 
 /** 使用真实来源域名覆盖入口验证，标题特意包含混合大小写。 */
 function itemInput(extra: Record<string, unknown> = {}) {
-  return { url: "https://linux.do/t/topic/1", title: "GitHub Pro 福利", sourceId: "linuxdo", sourceName: "LINUX DO", category: "免费白嫖", publishedAt: iso(NOW - 1000), expiresAt: null, isNew: true, ...extra };
+  return { url: "https://www.52pojie.cn/thread-1-1-1.html", title: "GitHub Pro 福利", sourceId: "wuaipojie", sourceName: "吾爱破解精品软件", category: "免费白嫖", publishedAt: iso(NOW - 1000), expiresAt: null, isNew: true, ...extra };
 }
 
 /** 失败测试要明确指出是哪份输入没有通过外部边界。 */
@@ -37,11 +37,11 @@ describe("snapshot viewer", () => {
     const shown = selectDeals(snapshot, null, { ...filters, query: "gItHuB" }, saved, NOW);
     assert.deepEqual(shown.map((item) => item.title), ["github 第二条", "GitHub Pro 福利"]);
     assert.equal(selectDeals(snapshot, null, filters, saved, NOW, true)[0]?.sourceId, "v2ex");
-    assert.equal(selectDeals(snapshot, null, { ...filters, sourceId: "linuxdo", query: ".*" }, saved, NOW).length, 0);
+    assert.equal(selectDeals(snapshot, null, { ...filters, sourceId: "wuaipojie", query: ".*" }, saved, NOW).length, 0);
   });
 
   it("默认可隐藏其他，显式查看全部时恢复且不改变数据", () => {
-    const snapshot = parsed(snapshotInput({ items: [itemInput(), itemInput({ url: "https://linux.do/t/topic/3", category: "其他" })] }));
+    const snapshot = parsed(snapshotInput({ items: [itemInput(), itemInput({ url: "https://www.52pojie.cn/thread-3-1-1.html", category: "其他" })] }));
     assert.equal(selectDeals(snapshot, null, { ...filters, includeOther: false }, personal, NOW).length, 1);
     assert.equal(selectDeals(snapshot, null, { ...filters, includeOther: true }, personal, NOW).length, 2);
     assert.equal(snapshot.items.length, 2);
@@ -71,10 +71,10 @@ describe("snapshot viewer", () => {
 
   it("到期包含等号，七天留存在边界后一毫秒移除，无发布时间使用 firstSeenAt", () => {
     const snapshot = parsed(snapshotInput({ items: [
-      itemInput({ url: "https://linux.do/t/topic/1", expiresAt: iso(NOW) }),
-      itemInput({ url: "https://linux.do/t/topic/2", publishedAt: iso(NOW - WEEK) }),
-      itemInput({ url: "https://linux.do/t/topic/3", publishedAt: null, firstSeenAt: iso(NOW - WEEK - 1) }),
-      itemInput({ url: "https://linux.do/t/topic/4", publishedAt: null, firstSeenAt: iso(NOW - WEEK + 10) }),
+      itemInput({ url: "https://www.52pojie.cn/thread-1-1-1.html", expiresAt: iso(NOW) }),
+      itemInput({ url: "https://www.52pojie.cn/thread-2-1-1.html", publishedAt: iso(NOW - WEEK) }),
+      itemInput({ url: "https://www.52pojie.cn/thread-3-1-1.html", publishedAt: null, firstSeenAt: iso(NOW - WEEK - 1) }),
+      itemInput({ url: "https://www.52pojie.cn/thread-4-1-1.html", publishedAt: null, firstSeenAt: iso(NOW - WEEK + 10) }),
     ] }));
     assert.deepEqual(activeDeals(snapshot, null, NOW).map((item) => item.id), [1, 3]);
     assert.deepEqual(activeDeals(snapshot, null, NOW + 1).map((item) => item.id), [3]);
@@ -95,8 +95,8 @@ describe("snapshot viewer", () => {
     assert.equal(parseSnapshot(snapshotInput({ items: {} })), null);
     assert.equal(parseSnapshot(snapshotInput({ fetchedAt: "invalid" })), null);
     assert.equal(parseSnapshot(snapshotInput({ baselineAvailable: "true" })), null);
-    const safe = parsed(snapshotInput({ items: [itemInput({ title: '<img src=x onerror="alert(1)">', url: "https://linux.do/t/topic/1?utm_source=x#frag" })] }));
-    assert.equal(safe.items[0]?.canonicalUrl, "https://linux.do/t/topic/1");
+    const safe = parsed(snapshotInput({ items: [itemInput({ title: '<img src=x onerror="alert(1)">', url: "https://www.52pojie.cn/thread-1-1-1.html?utm_source=x#frag" })] }));
+    assert.equal(safe.items[0]?.canonicalUrl, "https://www.52pojie.cn/thread-1-1-1.html");
     assert.equal(safe.items[0]?.title, '<img src=x onerror="alert(1)">');
   });
 
@@ -107,7 +107,7 @@ describe("snapshot viewer", () => {
     assert.ok(loadViewerPersonal(() => ({ getItem: denied, setItem: () => {} })).warning);
     assert.deepEqual(loadViewerPersonal(() => ({ getItem: () => "not json", setItem: () => {} })).personal, personal);
     assert.ok(loadViewerPersonal(() => ({ getItem: () => "not json", setItem: () => {} })).warning);
-    const changed = { claimed: ["https://linux.do/t/topic/1"], favorites: ["https://linux.do/t/topic/2"] };
+    const changed = { claimed: ["https://www.52pojie.cn/thread-1-1-1.html"], favorites: ["https://www.52pojie.cn/thread-2-1-1.html"] };
     assert.equal(saveViewerPersonal(() => ({ getItem: () => null, setItem: denied }), changed), false);
     assert.equal(changed.favorites.length, 1);
     let savedKey = "", savedValue = "";

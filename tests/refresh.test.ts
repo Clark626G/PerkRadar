@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { listDeals } from "../src/lib/db";
 import { RefreshRejected, runRefresh } from "../src/lib/refresh";
 import type { FetchLike } from "../src/lib/http";
-import { atomFeed, EMPTY_RSS, linuxdoItem, responseFor, rssFeed, useMemoryDb } from "./helpers";
+import { atomFeed, EMPTY_RSS, responseFor, rssFeed, useMemoryDb } from "./helpers";
 
 const NOW = Date.parse("2026-11-08T00:00:00.000Z");
 const RECENT = "Sun, 07 Nov 2026 00:00:00 +0000";
@@ -62,11 +62,11 @@ function epicPayloadWithoutFreePromotions(): string {
 
 function bodies(overrides: Record<string, string> = {}): Record<string, string> {
   return {
-    linuxdo: [
-      linuxdoItem("SYNTHETIC 免费领取测试", 101, RECENT),
-      linuxdoItem("SYNTHETIC 过期七天", 102, OLD),
-      linuxdoItem("SYNTHETIC 正好七天", 103, EXACT),
-    ].join("\n"),
+    wuaipojie: rssFeed([
+      { title: "SYNTHETIC 免费领取测试", link: "https://www.52pojie.cn/thread-101-1-1.html", pubDate: RECENT },
+      { title: "SYNTHETIC 过期七天", link: "https://www.52pojie.cn/thread-102-1-1.html", pubDate: OLD },
+      { title: "SYNTHETIC 正好七天", link: "https://www.52pojie.cn/thread-103-1-1.html", pubDate: EXACT },
+    ]),
     v2ex: atomFeed([
       {
         title: "SYNTHETIC 优惠码",
@@ -107,7 +107,7 @@ function fetchFrom(map: Record<string, string>, fail: string[] = []): FetchLike 
   return async (input) => {
     const url = String(input);
     const key = Object.keys(map).find((name) => {
-      if (name === "linuxdo") return url.includes("r.jina.ai");
+      if (name === "wuaipojie") return url.includes("52pojie.cn");
       if (name === "v2ex") return url.includes("v2ex.com");
       if (name === "epic") return url.includes("epicgames.com");
       if (name === "nodeseek") return url.includes("nodeseek.com");
@@ -134,9 +134,9 @@ describe("refresh", { concurrency: false }, () => {
     const titles = board.deals.map((deal) => deal.title);
     assert.equal(titles.includes("SYNTHETIC 过期七天"), false);
     assert.equal(titles.includes("SYNTHETIC 正好七天"), true);
-    assert.equal(board.deals.filter((deal) => deal.url === "https://linux.do/t/topic/101").length, 1);
-    const shared = board.deals.find((deal) => deal.url === "https://linux.do/t/topic/101");
-    assert.equal(shared?.sourceId, "linuxdo");
+    assert.equal(board.deals.filter((deal) => deal.url === "https://www.52pojie.cn/thread-101-1-1.html").length, 1);
+    const shared = board.deals.find((deal) => deal.url === "https://www.52pojie.cn/thread-101-1-1.html");
+    assert.equal(shared?.sourceId, "wuaipojie");
     assert.equal(shared?.category, "限免");
     assert.equal(shared?.isNew, true);
     const v2ex = board.deals.find((deal) => deal.sourceId === "v2ex");
@@ -157,11 +157,11 @@ describe("refresh", { concurrency: false }, () => {
       now: NOW + 60_000,
       fetchImpl: fetchFrom(
         bodies({
-          linuxdo: [
-            linuxdoItem("SYNTHETIC 免费领取测试", 101, RECENT),
-            linuxdoItem("SYNTHETIC 正好七天", 103, EXACT),
-            linuxdoItem("SYNTHETIC 本轮白嫖", 104, RECENT),
-          ].join("\n"),
+          wuaipojie: rssFeed([
+            { title: "SYNTHETIC 免费领取测试", link: "https://www.52pojie.cn/thread-101-1-1.html", pubDate: RECENT },
+            { title: "SYNTHETIC 正好七天", link: "https://www.52pojie.cn/thread-103-1-1.html", pubDate: EXACT },
+            { title: "SYNTHETIC 本轮白嫖", link: "https://www.52pojie.cn/thread-104-1-1.html", pubDate: RECENT },
+          ]),
           v2ex: atomFeed([
             {
               title: "SYNTHETIC 优惠码已改写",
@@ -175,12 +175,12 @@ describe("refresh", { concurrency: false }, () => {
     const kept = second.deals.find((deal) => deal.url === "https://www.v2ex.com/t/10");
     assert.equal(kept?.title, "SYNTHETIC 优惠码已改写");
     assert.equal(kept?.isNew, false);
-    const fresh = second.deals.find((deal) => deal.url === "https://linux.do/t/topic/104");
+    const fresh = second.deals.find((deal) => deal.url === "https://www.52pojie.cn/thread-104-1-1.html");
     assert.equal(fresh?.isNew, true);
     assert.equal(fresh?.category, "免费白嫖");
     assert.deepEqual(
       second.deals.filter((deal) => deal.isNew).map((deal) => deal.url),
-      ["https://linux.do/t/topic/104"],
+      ["https://www.52pojie.cn/thread-104-1-1.html"],
     );
     assert.equal(second.newCount, 1);
   });
@@ -254,7 +254,7 @@ describe("refresh", { concurrency: false }, () => {
     let held = false;
     const fetchImpl: FetchLike = async (input, init) => {
       const url = String(input);
-      if (url.includes("r.jina.ai") && !held) {
+      if (url.includes("52pojie.cn") && !held) {
         held = true;
         await gate;
       }

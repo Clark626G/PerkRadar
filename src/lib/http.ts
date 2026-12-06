@@ -27,19 +27,28 @@ async function readLimitedBody(response: FetchedResponse): Promise<string> {
     return body;
   }
   const reader = response.body.getReader();
-  const decoder = new TextDecoder();
+  // Some feeds declare a non-UTF-8 charset (52pojie RSS is GBK). Sniff the
+  // XML declaration in the first chunk and decode the whole body with it.
+  let decoder: TextDecoder | null = null;
   let body = "";
   try {
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
+      if (!decoder) {
+        const head = new TextDecoder("ascii").decode(value.subarray(0, 1024));
+        const declared = /encoding=["'](gbk|gb2312|gb18030)["']/i.exec(head)?.[1];
+        const contentType = response.headers?.get("content-type") ?? "";
+        const headerCharset = /charset=(gbk|gb2312|gb18030)/i.exec(contentType)?.[1];
+        decoder = new TextDecoder((declared ?? headerCharset ?? "utf-8").toLowerCase());
+      }
       body += decoder.decode(value, { stream: true });
       if (body.length > MAX_RESPONSE_CHARS) {
         await reader.cancel().catch(() => {});
         throw new Error("响应过大");
       }
     }
-    body += decoder.decode();
+    body += decoder?.decode() ?? "";
   } finally {
     try {
       reader.releaseLock();

@@ -14,7 +14,7 @@ import { REFRESH_INTERVAL_MS } from "../src/lib/config";
 describe("guards and source URLs", () => {
   it("uses the required source URLs", () => {
     const byId = Object.fromEntries(SOURCE_DEFS.map((source) => [source.id, source.url]));
-    assert.equal(byId.linuxdo, "https://r.jina.ai/https://linux.do/c/welfare/36.rss");
+    assert.equal(byId.wuaipojie, "https://www.52pojie.cn/forum.php?mod=rss&fid=16");
     assert.equal(byId.v2ex, "https://www.v2ex.com/feed/promotions.xml");
     assert.equal(byId.iplaysoft, "https://www.iplaysoft.com/feed");
     assert.equal(SOURCE_DEFS.length, 7);

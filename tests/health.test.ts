@@ -31,7 +31,7 @@ describe("health report", () => {
           title: "SYNTHETIC should not appear in health",
           summary: "secret-looking summary",
           category: "其他",
-          sourceId: "linuxdo",
+          sourceId: "wuaipojie",
           sourceName: "LINUX DO福利羊毛",
           publishedAt: null,
           expiresAt: null,
@@ -148,7 +148,7 @@ describe("health report", () => {
     });
     insertSourceRun({
       roundId: brokenRound,
-      sourceId: "linuxdo",
+      sourceId: "wuaipojie",
       ok: false,
       fetchedCount: 0,
       insertedCount: 0,
@@ -164,12 +164,12 @@ describe("health report", () => {
     assert.equal(structureQuality?.structureAnomaly, true);
     assert.match(structureQuality?.warning ?? "", /解析结构异常/);
     assert.ok((broken.anomalies ?? []).some((item) => item.includes("小众软件") && item.includes("解析结构异常")));
-    assert.equal(broken.sources.find((item) => item.id === "linuxdo")?.quality?.structureAnomaly, true);
+    assert.equal(broken.sources.find((item) => item.id === "wuaipojie")?.quality?.structureAnomaly, true);
 
-    const linuxdoBrokenRound = insertRound("schedule", base + 3000);
+    const pojieBrokenRound = insertRound("schedule", base + 3000);
     insertSourceRun({
-      roundId: linuxdoBrokenRound,
-      sourceId: "linuxdo",
+      roundId: pojieBrokenRound,
+      sourceId: "wuaipojie",
       ok: false,
       fetchedCount: 0,
       insertedCount: 0,
@@ -178,7 +178,7 @@ describe("health report", () => {
       startedAt: base + 3000,
       finishedAt: base + 3001,
     });
-    finishRound(linuxdoBrokenRound, base + 3001, "partial");
-    assert.equal(getBoardState(base + 4000).sources.find((item) => item.id === "linuxdo")?.quality?.structureAnomaly, true);
+    finishRound(pojieBrokenRound, base + 3001, "partial");
+    assert.equal(getBoardState(base + 4000).sources.find((item) => item.id === "wuaipojie")?.quality?.structureAnomaly, true);
   });
 });

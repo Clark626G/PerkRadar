@@ -9,15 +9,15 @@ export type SourceDef = {
 /**
  * Fixed sources. Callers cannot substitute URLs.
  * V2EX must be the plural `promotions.xml`. `promotion.xml` returns an empty feed.
- * LINUX DO must go through the Jina reader. Direct category RSS is not used.
+ * 52pojie RSS is GBK-encoded; http.ts sniffs the XML declaration and decodes it.
  * 异次元 is requested at the URL that 301-redirects; the client follows it.
  */
 export const SOURCE_DEFS: SourceDef[] = [
   {
-    id: "linuxdo",
-    name: "LINUX DO福利羊毛",
-    url: "https://r.jina.ai/https://linux.do/c/welfare/36.rss",
-    allowedHosts: ["linux.do"],
+    id: "wuaipojie",
+    name: "吾爱破解精品软件",
+    url: "https://www.52pojie.cn/forum.php?mod=rss&fid=16",
+    allowedHosts: ["52pojie.cn"],
   },
   {
     id: "v2ex",

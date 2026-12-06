@@ -7,7 +7,7 @@ import { buildSnapshot, writeDealSnapshot, type DealSnapshot } from "../src/lib/
 import { prepareSnapshotPublication, readPublicSnapshot } from "../src/lib/snapshot-publish";
 import { runRefresh } from "../src/lib/refresh";
 import type { BoardState } from "../src/lib/types";
-import { EMPTY_RSS, responseFor, useMemoryDb } from "./helpers";
+import { EMPTY_RSS, responseFor, rssFeed, useMemoryDb } from "./helpers";
 
 function syntheticBoard(): BoardState {
   return {
@@ -24,26 +24,26 @@ function syntheticBoard(): BoardState {
     failures: [{ sourceId: "v2ex", sourceName: "V2EX推广", error: "HTTP 503" }],
     sources: [
       {
-        id: "linuxdo",
-        name: "LINUX DO福利羊毛",
+        id: "wuaipojie",
+        name: "吾爱破解精品软件",
         activeCount: 1,
         lastOk: true,
         lastError: null,
         lastFetched: 1,
         lastInserted: 1,
-        lastFinalUrl: "https://r.jina.ai/https://linux.do/c/welfare/36.rss",
+        lastFinalUrl: "https://www.52pojie.cn/forum.php?mod=rss&fid=16",
       },
     ],
     deals: [
       {
         id: 1,
-        url: "https://linux.do/t/topic/1",
-        canonicalUrl: "https://linux.do/t/topic/1",
+        url: "https://www.52pojie.cn/thread-1-1-1.html",
+        canonicalUrl: "https://www.52pojie.cn/thread-1-1-1.html",
         title: "SYNTHETIC 快照标题",
         summary: "SYNTHETIC summary must not be copied",
         category: "免费白嫖",
-        sourceId: "linuxdo",
-        sourceName: "LINUX DO福利羊毛",
+        sourceId: "wuaipojie",
+        sourceName: "吾爱破解精品软件",
         publishedAt: Date.parse("2026-11-08T05:36:12.000Z"),
         expiresAt: Date.parse("2026-11-12T16:00:00.000Z"),
         publishedLabel: "2026-11-08 13:36",
@@ -73,11 +73,11 @@ describe("snapshot publication", () => {
     const first = prepareSnapshotPublication(publicationSnapshot(), null).latest;
     assert.equal(first.baselineAvailable, false);
     assert.equal(first.newCount, 0);
-    const next = publicationSnapshot([...first.items, { ...first.items[0]!, url: "https://linux.do/t/topic/2" }]);
+    const next = publicationSnapshot([...first.items, { ...first.items[0]!, url: "https://www.52pojie.cn/thread-2-1-1.html" }]);
     next.fetchedAt = "2026-11-11T10:00:00Z";
     const published = prepareSnapshotPublication(next, first).latest;
     assert.equal(published.newCount, 1);
-    assert.equal(published.items.find((item) => item.url.endsWith("/2"))?.isNew, true);
+    assert.equal(published.items.find((item) => item.url.endsWith("thread-2-1-1.html"))?.isNew, true);
   });
 
   it("retains failed-source and rolled-off feed items without renewing their first-seen time", () => {
@@ -147,7 +147,7 @@ describe("public snapshot", () => {
     assert.equal(snapshot.freshUntil, "2026-11-08T09:24:00.000Z");
     assert.equal(snapshot.failures[0]?.error, "HTTP 503");
     assert.equal(snapshot.items[0]?.title, "SYNTHETIC 快照标题");
-    assert.equal(snapshot.items[0]?.url, "https://linux.do/t/topic/1");
+    assert.equal(snapshot.items[0]?.url, "https://www.52pojie.cn/thread-1-1-1.html");
     assert.equal(snapshot.items[0]?.publishedAt, "2026-11-08T05:36:12.000Z");
     assert.equal(snapshot.items[0]?.publishedAtBeijing, "2026-11-08 13:36");
     assert.equal(snapshot.items[0]?.expiresAt, "2026-11-12T16:00:00.000Z");
@@ -169,9 +169,15 @@ describe("public snapshot", () => {
         now: Date.parse("2026-11-08T00:00:00.000Z"),
         fetchImpl: async (input) => {
           const url = String(input);
-          if (url.includes("r.jina.ai")) {
+          if (url.includes("52pojie.cn")) {
             return responseFor(
-              "### [SYNTHETIC 快照条目](https://linux.do/t/topic/9)\n\nSat, 07 Nov 2026 00:00:00 +0000\n",
+              rssFeed([
+                {
+                  title: "SYNTHETIC 快照条目",
+                  link: "https://www.52pojie.cn/thread-9-1-1.html",
+                  pubDate: "Sat, 07 Nov 2026 00:00:00 +0000",
+                },
+              ]),
               url,
             );
           }
@@ -186,7 +192,7 @@ describe("public snapshot", () => {
       };
       assert.equal(Number.isNaN(Date.parse(latest.fetchedAt)), false);
       assert.equal(latest.items.some((item) => item.title === "SYNTHETIC 快照条目"), true);
-      assert.equal(latest.items.some((item) => item.url === "https://linux.do/t/topic/9"), true);
+      assert.equal(latest.items.some((item) => item.url === "https://www.52pojie.cn/thread-9-1-1.html"), true);
       assert.equal(latest.failures.some((failure) => failure.sourceId === "v2ex" && failure.error === "HTTP 503"), true);
       assert.equal(fs.readdirSync(path.join(directory, "rounds")).length, 1);
       const direct = writeDealSnapshot(syntheticBoard(), directory);

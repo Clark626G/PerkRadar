@@ -44,7 +44,7 @@ describe("visible deals", () => {
       canonicalUrl: "https://example.com/c",
       title: "SYNTHETIC 旧免费",
       category: "免费白嫖",
-      sourceId: "linuxdo",
+      sourceId: "wuaipojie",
       isNew: false,
       publishedAt: 40,
     }),
