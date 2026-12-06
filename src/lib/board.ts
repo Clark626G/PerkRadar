@@ -100,7 +100,7 @@ export function getBoardState(now = Date.now()): BoardState {
       diagnostic: /circuit_open/.test(run?.error ?? "") ? "circuit_open"
         : /HTTP 429|rate_limited/.test(run?.error ?? "") ? "rate_limited"
         : qualityBySource.get(source.id)?.structureAnomaly ? "structure_anomaly"
-        : source.id === "linuxdo" && jinaMissingKey() ? "missing_key" : null,
+        : (source.id === "linuxdo" || source.viaJina) && jinaMissingKey() ? "missing_key" : null,
     };
   });
 

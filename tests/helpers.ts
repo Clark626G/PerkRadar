@@ -28,6 +28,13 @@ export function linuxdoItem(title: string, id: number, rfc822: string): string {
   return `### [${title}](${url})\n\n[${url}](${url})  \n${rfc822}\n`;
 }
 
+/** SYNTHETIC Slickdeals item as returned by Jina Reader (Markdown, not RSS XML). */
+export function slickdealsItem(title: string, id: number, rfc822: string, description = ""): string {
+  const url = `https://slickdeals.net/f/${id}-synthetic-deal`;
+  const middle = description ? `\n${description}\n` : "";
+  return `### [${title}](${url})\n${middle}\n[${url}](${url})  \n${rfc822}\n`;
+}
+
 /** SYNTHETIC RSS item. */
 export function rssFeed(items: { title: string; link: string; pubDate: string; description?: string }[]): string {
   const body = items

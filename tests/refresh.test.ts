@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { listDeals } from "../src/lib/db";
 import { RefreshRejected, runRefresh } from "../src/lib/refresh";
 import type { FetchLike } from "../src/lib/http";
-import { atomFeed, EMPTY_RSS, responseFor, rssFeed, useMemoryDb } from "./helpers";
+import { atomFeed, EMPTY_RSS, responseFor, rssFeed, slickdealsItem, useMemoryDb } from "./helpers";
 
 const NOW = Date.parse("2026-11-08T00:00:00.000Z");
 const RECENT = "Sun, 07 Nov 2026 00:00:00 +0000";
@@ -100,7 +100,10 @@ function bodies(overrides: Record<string, string> = {}): Record<string, string> 
       },
     ]),
     ozbargain: EMPTY_RSS,
-    slickdeals: EMPTY_RSS,
+    // Slickdeals is fetched through Jina Reader, so its body is Markdown, not RSS XML.
+    slickdeals:
+      "Title: Slickdeals Frontpage RSS Feed\n\nMarkdown Content:\n" +
+      slickdealsItem("SYNTHETIC 免费领取测试", 20476032, RECENT, "SYNTHETIC summary."),
     ...overrides,
   };
 }

@@ -4,6 +4,8 @@ export type SourceDef = {
   url: string;
   /** Item links must stay on the source's own domain: feed content is untrusted input. */
   allowedHosts: string[];
+  /** Fetch through Jina Reader (r.jina.ai) instead of directly; the feed comes back as Markdown. */
+  viaJina?: boolean;
 };
 
 /**
@@ -11,6 +13,7 @@ export type SourceDef = {
  * V2EX must be the plural `promotions.xml`. `promotion.xml` returns an empty feed.
  * 52pojie RSS is GBK-encoded; http.ts sniffs the XML declaration and decodes it.
  * 异次元 is requested at the URL that 301-redirects; the client follows it.
+ * Slickdeals goes through Jina Reader (see `viaJina`); Jina returns Markdown, parsed in parse/slickdeals.ts.
  */
 export const SOURCE_DEFS: SourceDef[] = [
   {
@@ -30,6 +33,8 @@ export const SOURCE_DEFS: SourceDef[] = [
     name: "Slickdeals美国热门",
     url: "https://slickdeals.net/newsearch.php?firstonly=1&pp=20&sort=newest&rating=frontpage&forumid%5B%5D=9&hideexpired=1&rss=1",
     allowedHosts: ["slickdeals.net"],
+    // slickdeals.net returns HTTP 403 to the Altare egress IP; fetch via Jina Reader instead.
+    viaJina: true,
   },
   {
     id: "v2ex",

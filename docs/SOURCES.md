@@ -9,6 +9,7 @@ URL 写死在 `src/lib/source-defs.ts`，调用方不能替换。每个来源另
 | id | 名称 | 请求 URL | 允许域名 | 格式 | 收录规则 | 到期时间 |
 | --- | --- | --- | --- | --- | --- | --- |
 | `linuxdo` | LINUX DO 福利羊毛 | `https://r.jina.ai/https://linux.do/c/welfare/36.rss` | `linux.do` | 经 Jina 转换的 Markdown | 拆出 `### [标题](.../t/topic/<数字>)` 与 RFC822 日期；解析不到整源失败 | 无 |
+| `slickdeals` | Slickdeals美国热门 | `https://r.jina.ai/<经 URL 编码的 feed 地址>`（见 `src/lib/sources.ts` 的 `jinaReaderUrl`） | `slickdeals.net` | 经 Jina 转换的 Markdown | 拆出 `### [标题](.../f/<数字>-...)`、描述段落与 RFC822 日期；直连会被源站 403 挡（Altare 新加坡出口 IP），不改回直连；Jina 会丢掉 CDATA 包裹的标题，标题为空时用链接 slug 还原（有损）；解析不到整源失败 | 无 |
 | `v2ex` | V2EX 推广 | `https://www.v2ex.com/feed/promotions.xml` | `v2ex.com` | Atom | feed 条目，链接去 `#reply0` | 无 |
 | `epic` | Epic | `https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=zh-CN&country=CN&allowCountries=CN` | `store.epicgames.com` | JSON | 仅 `start <= now < end` 且折扣价为 0 的当前促销；商品列表为空数组视为上游异常、该源失败 | 促销结束时间 |
 | `nodeseek` | NodeSeek | `https://rss.nodeseek.com/` | `nodeseek.com` | RSS/Atom | feed 条目 | 无 |
@@ -40,7 +41,7 @@ URL 写死在 `src/lib/source-defs.ts`，调用方不能替换。每个来源另
 
 ### 两处需要单独标注的风险
 
-1. **LINUX DO 经第三方 `r.jina.ai` 代理**。这等于把第三方服务纳入抓取链路，其可用性、条款与内容转换规则不由本仓库控制。被阻断时按现有约定让该源失败、下一轮再试，不改成直连，也不做挑战绕过。
+1. **LINUX DO 与 Slickdeals 经第三方 `r.jina.ai` 代理**。这等于把第三方服务纳入抓取链路，其可用性、条款与内容转换规则不由本仓库控制。被阻断时按现有约定让该源失败、下一轮再试，不改成直连，也不做挑战绕过。
 2. **Epic 使用静态后端端点**，不是公开承诺的稳定 API。响应结构或访问策略变化会导致整源失败；代码只识别当前免费促销窗口，不识别「长期免费本体」与「限时礼包」的语义差别。
 
 ## 移除与纠错渠道

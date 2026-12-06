@@ -4,9 +4,15 @@ import { logEvent } from "./log";
 import { parseEpicFreeGames } from "./parse/epic";
 import { parseFeed } from "./parse/feed";
 import { parseLinuxDoMarkdown } from "./parse/linuxdo";
+import { parseSlickdealsMarkdown } from "./parse/slickdeals";
 import { SOURCE_DEFS, type SourceDef } from "./source-defs";
 import type { ParsedItem } from "./types";
 import { readFileSync } from "fs";
+
+/** Build the Jina Reader URL for a feed. The feed URL is encoded, not rewritten. */
+export function jinaReaderUrl(feedUrl: string): string {
+  return `https://r.jina.ai/${encodeURIComponent(feedUrl)}`;
+}
 
 let keyFileFailed = false;
 export function jinaMissingKey(): boolean { return keyFileFailed || (!process.env.JINA_API_KEY?.trim() && !process.env.JINA_API_KEY_FILE?.trim()); }
@@ -48,14 +54,18 @@ export async function loadSource(
 ): Promise<{ items: ParsedItem[]; finalUrl: string }> {
   if (process.env.PERKRADAR_OFFLINE === "1") throw new Error("离线模式：未访问来源");
   const headers: Record<string, string> = { accept: "text/markdown" };
-  const key = source.id === "linuxdo" ? readJinaApiKey() : "";
+  const useJina = source.id === "linuxdo" || source.viaJina === true;
+  const key = useJina ? readJinaApiKey() : "";
   if (key) headers.Authorization = `Bearer ${key}`;
-  const fetched = await resilientSource(source.id, () => source.id === "linuxdo"
-    ? fetchText(source.url, ctx, { headers })
+  const requestUrl = source.viaJina ? jinaReaderUrl(source.url) : source.url;
+  const fetched = await resilientSource(source.id, () => useJina
+    ? fetchText(requestUrl, ctx, { headers })
     : fetchText(source.url, ctx), ctx.signal);
   let items: ParsedItem[];
   if (source.id === "linuxdo") {
     items = parseLinuxDoMarkdown(fetched.body, ctx.now);
+  } else if (source.id === "slickdeals") {
+    items = parseSlickdealsMarkdown(fetched.body, ctx.now);
   } else if (source.id === "epic") {
     let payload: unknown;
     try {
