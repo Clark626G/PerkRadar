@@ -117,12 +117,12 @@ function fetchFrom(map: Record<string, string>, fail: string[] = []): FetchLike 
   return async (input) => {
     const url = String(input);
     const key = Object.keys(map).find((name) => {
-      if (name === "wuaipojie") return url.includes("52pojie.cn");
+      if (name === "wuaipojie") return url.includes("/relay/wuaipojie");
       if (name === "v2ex") return url.includes("v2ex.com");
       if (name === "epic") return url.includes("epicgames.com");
       if (name === "nodeseek") return url.includes("nodeseek.com");
       if (name === "appinn") return url.includes("appinn.com");
-      if (name === "ghxi") return url.includes("ghxi.com");
+      if (name === "ghxi") return url.includes("/relay/ghxi");
       if (name === "iplaysoft") return url.includes("iplaysoft.com");
       if (name === "ozbargain") return url.includes("ozbargain.com.au");
       if (name === "dealnews") return url.includes("dealnews.com");
@@ -266,7 +266,7 @@ describe("refresh", { concurrency: false }, () => {
     let held = false;
     const fetchImpl: FetchLike = async (input, init) => {
       const url = String(input);
-      if (url.includes("52pojie.cn") && !held) {
+      if (url.includes("/relay/wuaipojie") && !held) {
         held = true;
         await gate;
       }

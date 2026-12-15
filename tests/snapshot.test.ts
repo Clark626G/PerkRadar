@@ -169,7 +169,7 @@ describe("public snapshot", () => {
         now: Date.parse("2026-11-08T00:00:00.000Z"),
         fetchImpl: async (input) => {
           const url = String(input);
-          if (url.includes("52pojie.cn")) {
+          if (url.includes("/relay/wuaipojie")) {
             return responseFor(
               rssFeed([
                 {

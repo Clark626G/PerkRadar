@@ -22,6 +22,22 @@ function asCategory(value: string): Category {
   return CATEGORIES.includes(value as Category) ? (value as Category) : "其他";
 }
 
+/** 对外状态只保留来源地址的路径：中转源的查询串里带 token，不能随 health/deals 一起公开。 */
+function publicFinalUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    url.search = "";
+    url.hash = "";
+    url.username = "";
+    url.password = "";
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
 export function getBoardState(now = Date.now()): BoardState {
   recoverDanglingRounds(now);
   const round = latestFinishedRound();
@@ -95,7 +111,7 @@ export function getBoardState(now = Date.now()): BoardState {
       lastError: run?.error ?? null,
       lastFetched: run ? run.fetchedCount : null,
       lastInserted: run ? run.insertedCount : null,
-      lastFinalUrl: run?.finalUrl ?? null,
+      lastFinalUrl: publicFinalUrl(run?.finalUrl),
       quality: qualityBySource.get(source.id),
       diagnostic: /circuit_open/.test(run?.error ?? "") ? "circuit_open"
         : /HTTP 429|rate_limited/.test(run?.error ?? "") ? "rate_limited"

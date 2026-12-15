@@ -181,4 +181,26 @@ describe("health report", () => {
     finishRound(pojieBrokenRound, base + 3001, "partial");
     assert.equal(getBoardState(base + 4000).sources.find((item) => item.id === "wuaipojie")?.quality?.structureAnomaly, true);
   });
+
+  it("strips query strings from public source URLs so relay tokens never leak", () => {
+    useMemoryDb();
+    const base = Date.parse("2026-12-15T06:32:00.000Z");
+    const roundId = insertRound("schedule", base);
+    insertSourceRun({
+      roundId,
+      sourceId: "wuaipojie",
+      ok: true,
+      fetchedCount: 20,
+      insertedCount: 20,
+      error: null,
+      finalUrl: "https://relay.example.test/relay/wuaipojie?token=synthetic-secret#frag",
+      startedAt: base,
+      finishedAt: base + 1,
+    });
+    finishRound(roundId, base + 1, "success");
+    const board = getBoardState(base + 2000);
+    const source = board.sources.find((item) => item.id === "wuaipojie");
+    assert.equal(source?.lastFinalUrl, "https://relay.example.test/relay/wuaipojie");
+    assert.equal(JSON.stringify(toHealthReport(board)).includes("synthetic-secret"), false);
+  });
 });
