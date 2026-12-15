@@ -21,7 +21,7 @@ export const SOURCE_DEFS: SourceDef[] = [
   {
     id: "wuaipojie",
     name: "吾爱破解精品软件",
-    url: "https://www.52pojie.cn/forum.php?mod=rss&fid=16",
+    url: `http://164.152.123.70:26012/relay/wuaipojie?k=${process.env.RELAY_TOKEN ?? ""}`,
     allowedHosts: ["52pojie.cn"],
   },
   {
@@ -63,7 +63,7 @@ export const SOURCE_DEFS: SourceDef[] = [
   {
     id: "ghxi",
     name: "果核剥壳",
-    url: "https://www.ghxi.com/feed",
+    url: `http://164.152.123.70:26012/relay/ghxi?k=${process.env.RELAY_TOKEN ?? ""}`,
     allowedHosts: ["ghxi.com"],
   },
   {
